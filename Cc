@@ -1,0 +1,517 @@
+-- ======= CẤU HÌNH =======
+local KEY = "minhnhathub"
+local MENU_COLOR = Color3.fromRGB(15, 15, 15)
+local BTN_COLOR = Color3.fromRGB(45, 45, 45)
+local BTN_HOVER = Color3.fromRGB(70, 70, 70)
+local BTN_TEXT = Color3.fromRGB(255,255,255)
+local BTN_HEIGHT = 32
+local BTN_CORNER = 8
+
+-- ======= HÀM TỐI ƯU HÓA =======
+local function optimizeAll()
+    for _, obj in ipairs(workspace:GetDescendants()) do
+        if obj:IsA("ParticleEmitter") or obj:IsA("Trail") or obj:IsA("Smoke") or obj:IsA("Fire") or obj:IsA("Sparkles") or obj:IsA("Beam") or obj:IsA("Explosion") or obj:IsA("Decal") or obj:IsA("Texture") or obj:IsA("SurfaceAppearance") or obj:IsA("Highlight") then
+            pcall(function() obj:Destroy() end)
+        end
+    end
+    local Lighting = game:GetService("Lighting")
+    Lighting.Brightness = 10
+    Lighting.GlobalShadows = false
+    Lighting.OutdoorAmbient = Color3.new(0,0,0)
+    Lighting.Ambient = Color3.new(0,0,0)
+    Lighting.FogEnd = 50
+    Lighting.FogColor = Color3.new(0,0,0)
+    Lighting.TimeOfDay = "00:00:00"
+    Lighting.EnvironmentDiffuseScale = 0
+    Lighting.EnvironmentSpecularScale = 0
+    Lighting.ShadowSoftness = 0
+    -- Xóa hiệu ứng ánh sáng phụ
+    for _, v in ipairs(Lighting:GetChildren()) do
+        if v:IsA("BloomEffect") or v:IsA("BlurEffect") or v:IsA("SunRaysEffect") or v:IsA("ColorCorrectionEffect") or v:IsA("DepthOfFieldEffect") then
+            pcall(function() v:Destroy() end)
+        end
+    end
+    for _, player in ipairs(game:GetService("Players"):GetPlayers()) do
+        if player.Character then
+            for _, part in ipairs(player.Character:GetDescendants()) do
+                if part:IsA("BasePart") and part.Name ~= "HumanoidRootPart" then
+                    part.Color = Color3.new(1,1,1)
+                    part.Material = Enum.Material.SmoothPlastic
+                    part.Transparency = 0
+                    if part:FindFirstChildOfClass("Decal") then
+                        pcall(function() part:FindFirstChildOfClass("Decal"):Destroy() end)
+                    end
+                end
+            end
+        end
+    end
+    for _, obj in ipairs(workspace:GetDescendants()) do
+        if obj.Name:lower():find("tree") or obj.Name:lower():find("cay") then
+            if obj:IsA("Model") or obj:IsA("BasePart") then
+                pcall(function() obj:Destroy() end)
+            end
+        end
+    end
+    for _, obj in ipairs(workspace:GetDescendants()) do
+        if obj.Material == Enum.Material.Grass or obj.Material == Enum.Material.Ground or obj.Material == Enum.Material.Slate or obj.Material == Enum.Material.Rock then
+            if obj:IsA("BasePart") then
+                obj.Transparency = 0.5
+                obj.Material = Enum.Material.Plastic
+            end
+        end
+        -- Giảm hiệu ứng nước
+        if obj:IsA("BasePart") and obj.Material == Enum.Material.Water then
+            obj.Material = Enum.Material.Plastic
+            obj.Transparency = 0.7
+            obj.Color = Color3.new(0.2,0.2,0.8)
+        end
+    end
+    -- Tắt toàn bộ âm thanh
+    for _, obj in ipairs(workspace:GetDescendants()) do
+        if obj:IsA("Sound") then
+            obj.Volume = 0
+            obj.Playing = false
+        end
+    end
+end
+
+local function removeSkillEffects()
+    for _, obj in ipairs(workspace:GetDescendants()) do
+        if obj:IsA("ParticleEmitter") or obj:IsA("Trail") or obj:IsA("Beam") or obj:IsA("Explosion") or obj:IsA("Smoke") or obj:IsA("Fire") then
+            pcall(function() obj:Destroy() end)
+        end
+        local n = obj.Parent and obj.Parent.Name:lower() or ""
+        if n:find("skill") or n:find("attack") or n:find("effect") or obj.Name:lower():find("skill") or obj.Name:lower():find("attack") or obj.Name:lower():find("effect") then
+            if obj:IsA("BasePart") then
+                obj.Transparency = 1
+            end
+        end
+    end
+end
+
+local function optimizeFor10s()
+    local RunService = game:GetService("RunService")
+    local start = tick()
+    local connection
+    connection = RunService.RenderStepped:Connect(function()
+        if tick() - start > 10 then
+            if connection then connection:Disconnect() end
+        else
+            optimizeAll()
+        end
+    end)
+end
+
+local function simpleReduceEffects()
+    for _, obj in ipairs(workspace:GetDescendants()) do
+        if obj:IsA("ParticleEmitter") or obj:IsA("Trail") or obj:IsA("Beam") or obj:IsA("Smoke") or obj:IsA("Fire") then
+            pcall(function() obj:Destroy() end)
+        end
+    end
+    for _, obj in ipairs(workspace:GetDescendants()) do
+        if obj.Material == Enum.Material.Grass or obj.Material == Enum.Material.Ground or obj.Material == Enum.Material.Slate or obj.Material == Enum.Material.Rock then
+            if obj:IsA("BasePart") then
+                obj.Material = Enum.Material.Plastic
+                obj.Reflectance = 0
+                obj.Transparency = 0
+            end
+        end
+        -- Giảm hiệu ứng nước
+        if obj:IsA("BasePart") and obj.Material == Enum.Material.Water then
+            obj.Material = Enum.Material.Plastic
+            obj.Transparency = 0.7
+            obj.Color = Color3.new(0.2,0.2,0.8)
+        end
+    end
+    local Lighting = game:GetService("Lighting")
+    Lighting.Brightness = 1
+    Lighting.GlobalShadows = false
+    Lighting.OutdoorShadows = false
+    Lighting.OutdoorAmbient = Color3.new(0.05,0.05,0.05)
+    Lighting.Ambient = Color3.new(0.1,0.1,0.1)
+    Lighting.FogEnd = 250
+    Lighting.FogColor = Color3.new(0.02,0.02,0.02)
+    Lighting.TimeOfDay = "00:00:00"
+    Lighting.EnvironmentDiffuseScale = 0
+    Lighting.EnvironmentSpecularScale = 0
+    Lighting.ShadowSoftness = 0
+    -- Xóa hiệu ứng ánh sáng phụ
+    for _, v in ipairs(Lighting:GetChildren()) do
+        if v:IsA("BloomEffect") or v:IsA("BlurEffect") or v:IsA("SunRaysEffect") or v:IsA("ColorCorrectionEffect") or v:IsA("DepthOfFieldEffect") then
+            pcall(function() v:Destroy() end)
+        end
+    end
+    -- Tắt toàn bộ âm thanh
+    for _, obj in ipairs(workspace:GetDescendants()) do
+        if obj:IsA("Sound") then
+            obj.Volume = 0
+            obj.Playing = false
+        end
+    end
+end
+
+-- ======= CHỨC NĂNG/NÚT MỚI =======
+local function whitenAllSkin()
+    local function whitenModel(model)
+        for _, part in ipairs(model:GetDescendants()) do
+            if part:IsA("BasePart") and part.Name ~= "HumanoidRootPart" then
+                part.Color = Color3.new(1,1,1)
+                part.Material = Enum.Material.SmoothPlastic
+                part.Transparency = 0
+                if part:FindFirstChildOfClass("Decal") then
+                    pcall(function() part:FindFirstChildOfClass("Decal"):Destroy() end)
+                end
+            end
+        end
+    end
+    -- Người chơi
+    for _, player in ipairs(game:GetService("Players"):GetPlayers()) do
+        if player.Character then
+            whitenModel(player.Character)
+        end
+    end
+    -- NPC
+    for _, obj in ipairs(workspace:GetDescendants()) do
+        if obj:IsA("Model") and obj:FindFirstChildOfClass("Humanoid") then
+            local isPlayerChar = false
+            for _, player in ipairs(game:GetService("Players"):GetPlayers()) do
+                if player.Character == obj then
+                    isPlayerChar = true
+                    break
+                end
+            end
+            if not isPlayerChar then
+                whitenModel(obj)
+            end
+        end
+    end
+end
+
+local function hideAllUI()
+    for _, obj in ipairs(game:GetService("CoreGui"):GetDescendants()) do
+        if obj:IsA("ScreenGui") or obj:IsA("Frame") or obj:IsA("TextLabel") or obj:IsA("TextButton") or obj:IsA("ImageLabel") or obj:IsA("ImageButton") then
+            obj.Visible = false
+        end
+    end
+    for _, obj in ipairs(game:GetService("Players").LocalPlayer.PlayerGui:GetChildren()) do
+        if obj:IsA("ScreenGui") then
+            obj.Enabled = false
+        end
+    end
+end
+
+-- ======= UI: HỘP NHẬP KEY =======
+local player = game:GetService("Players").LocalPlayer
+local gui = Instance.new("ScreenGui")
+gui.Name = "MINHNHAT_HUB_GUI"
+gui.ResetOnSpawn = false
+if syn and syn.protect_gui then pcall(function() syn.protect_gui(gui) end) end
+gui.Parent = (gethui and gethui()) or game.CoreGui or player.PlayerGui
+
+local keyFrame = Instance.new("Frame")
+keyFrame.Size = UDim2.new(0, 300, 0, 140)
+keyFrame.Position = UDim2.new(0.5, -150, 0.5, -70)
+keyFrame.BackgroundColor3 = MENU_COLOR
+keyFrame.BorderSizePixel = 0
+keyFrame.Parent = gui
+keyFrame.Active = true
+keyFrame.Draggable = true
+
+local keyCorner = Instance.new("UICorner", keyFrame); keyCorner.CornerRadius = UDim.new(0,14)
+local keyTitle = Instance.new("TextLabel", keyFrame)
+keyTitle.Size = UDim2.new(1,0,0,40)
+keyTitle.BackgroundTransparency = 1
+keyTitle.Text = "MINHNHAT HUB - Nhập Key"
+keyTitle.TextColor3 = Color3.new(1,1,1)
+keyTitle.Font = Enum.Font.GothamBold
+keyTitle.TextSize = 22
+
+local keyBox = Instance.new("TextBox", keyFrame)
+keyBox.Position = UDim2.new(0.1,0,0.4,0)
+keyBox.Size = UDim2.new(0.8,0,0,32)
+keyBox.PlaceholderText = "Nhập key..."
+keyBox.Text = ""
+keyBox.BackgroundColor3 = BTN_COLOR
+keyBox.TextColor3 = BTN_TEXT
+keyBox.Font = Enum.Font.Gotham
+keyBox.TextSize = 18
+keyBox.ClearTextOnFocus = false
+local keyUICorner = Instance.new("UICorner",keyBox); keyUICorner.CornerRadius = UDim.new(0,BTN_CORNER)
+
+local keyBtn = Instance.new("TextButton", keyFrame)
+keyBtn.Position = UDim2.new(0.25,0,0.7,0)
+keyBtn.Size = UDim2.new(0.5,0,0,32)
+keyBtn.BackgroundColor3 = BTN_COLOR
+keyBtn.Text = "Xác nhận"
+keyBtn.TextColor3 = BTN_TEXT
+keyBtn.Font = Enum.Font.GothamSemibold
+keyBtn.TextSize = 18
+local btnUICorner = Instance.new("UICorner",keyBtn); btnUICorner.CornerRadius = UDim.new(0,BTN_CORNER)
+
+local keyNotice = Instance.new("TextLabel", keyFrame)
+keyNotice.Position = UDim2.new(0,0,1,0)
+keyNotice.Size = UDim2.new(1,0,0,22)
+keyNotice.BackgroundTransparency = 1
+keyNotice.TextColor3 = Color3.fromRGB(255,80,80)
+keyNotice.Text = ""
+keyNotice.TextSize = 15
+keyNotice.Font = Enum.Font.Gotham
+
+keyBtn.MouseButton1Click:Connect(function()
+    if keyBox.Text == KEY then
+        keyFrame:Destroy()
+        -- Hiện menu chính
+        local menuFrame = Instance.new("Frame", gui)
+        menuFrame.Name = "MINHNHAT_MENU"
+        menuFrame.Position = UDim2.new(0.5,-180,0.5,-160)
+        menuFrame.Size = UDim2.new(0,360,0,360)
+        menuFrame.BackgroundColor3 = MENU_COLOR
+        menuFrame.Active = true
+        menuFrame.Draggable = true
+
+        local mc = Instance.new("UICorner",menuFrame); mc.CornerRadius = UDim.new(0,18)
+
+        -- Thanh kéo (dragbar)
+        local dragBar = Instance.new("Frame", menuFrame)
+        dragBar.Name = "DragBar"
+        dragBar.Position = UDim2.new(0,0,0,0)
+        dragBar.Size = UDim2.new(1,0,0,32)
+        dragBar.BackgroundColor3 = Color3.fromRGB(35,35,35)
+        dragBar.BorderSizePixel = 0
+        local dragBarCorner = Instance.new("UICorner", dragBar) dragBarCorner.CornerRadius = UDim.new(0,12)
+        local dragBarText = Instance.new("TextLabel", dragBar)
+        dragBarText.Size = UDim2.new(1,0,1,0)
+        dragBarText.BackgroundTransparency = 1
+        dragBarText.Text = "MINHNHAT HUB"
+        dragBarText.TextColor3 = Color3.new(1,1,1)
+        dragBarText.Font = Enum.Font.GothamBold
+        dragBarText.TextSize = 19
+
+        -- Drag logic cho thanh kéo
+        local dragging, dragInput, dragStart, startPos
+        dragBar.InputBegan:Connect(function(input)
+            if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
+                dragging = true
+                dragStart = input.Position
+                startPos = menuFrame.Position
+                input.Changed:Connect(function()
+                    if input.UserInputState == Enum.UserInputState.End then
+                        dragging = false
+                    end
+                end)
+            end
+        end)
+        dragBar.InputChanged:Connect(function(input)
+            if input.UserInputType == Enum.UserInputType.MouseMovement or input.UserInputType == Enum.UserInputType.Touch then
+                dragInput = input
+            end
+        end)
+        game:GetService("UserInputService").InputChanged:Connect(function(input)
+            if input == dragInput and dragging then
+                local delta = input.Position - dragStart
+                menuFrame.Position = UDim2.new(
+                    startPos.X.Scale, startPos.X.Offset + delta.X,
+                    startPos.Y.Scale, startPos.Y.Offset + delta.Y
+                )
+            end
+        end)
+
+        -- Thanh cuộn (ScrollingFrame) với thanh scroll bên phải
+        local scroll = Instance.new("ScrollingFrame", menuFrame)
+        scroll.Name = "ScrollFrame"
+        scroll.Position = UDim2.new(0,0,0,32)
+        scroll.Size = UDim2.new(1,0,1,-64)
+        scroll.BackgroundTransparency = 1
+        scroll.BorderSizePixel = 0
+        scroll.CanvasSize = UDim2.new(0,0,0,0)
+        scroll.ScrollBarThickness = 8
+        scroll.VerticalScrollBarInset = Enum.ScrollBarInset.Always
+        scroll.VerticalScrollBarPosition = Enum.VerticalScrollBarPosition.Right
+
+        -- Layout cho các nút
+        local layout = Instance.new("UIListLayout", scroll)
+        layout.Padding = UDim.new(0,8)
+        layout.SortOrder = Enum.SortOrder.LayoutOrder
+
+        -- Nút thu nhỏ/phóng to (bên trái)
+        local isMini = false
+        local btnMini = Instance.new("TextButton", menuFrame)
+        btnMini.Position = UDim2.new(0,8,0,8)
+        btnMini.Size = UDim2.new(0,32,0,28)
+        btnMini.Text = "_"
+        btnMini.Font = Enum.Font.GothamBold
+        btnMini.TextColor3 = Color3.fromRGB(180,180,180)
+        btnMini.BackgroundColor3 = Color3.fromRGB(25,25,25)
+        btnMini.BorderSizePixel = 0
+        local miniCorner = Instance.new("UICorner",btnMini); miniCorner.CornerRadius = UDim.new(0,8)
+
+        -- Nút tắt (close) bên phải menu
+        local btnClose = Instance.new("TextButton", menuFrame)
+        btnClose.Position = UDim2.new(1,-40,0,8)
+        btnClose.Size = UDim2.new(0,32,0,28)
+        btnClose.Text = "X"
+        btnClose.Font = Enum.Font.GothamBold
+        btnClose.TextColor3 = Color3.fromRGB(255,50,50)
+        btnClose.BackgroundColor3 = Color3.fromRGB(25,25,25)
+        btnClose.BorderSizePixel = 0
+        local closeCorner = Instance.new("UICorner",btnClose); closeCorner.CornerRadius = UDim.new(0,8)
+        btnClose.MouseButton1Click:Connect(function()
+            menuFrame:Destroy()
+        end)
+
+        btnMini.MouseButton1Click:Connect(function()
+            isMini = not isMini
+            scroll.Visible = not isMini
+            btnClose.Visible = true
+            for _,v in ipairs(menuFrame:GetChildren()) do
+                if v ~= dragBar and v ~= btnMini and v ~= btnClose and v ~= scroll and v:IsA("GuiObject") then v.Visible = not isMini end
+            end
+            dragBar.Visible = true
+            btnMini.Visible = true
+            menuFrame.Size = isMini and UDim2.new(0,360,0,32) or UDim2.new(0,360,0,360)
+        end)
+
+        -- Tạo các nút tính năng trong thanh cuộn
+        local features = {
+            {"Tối ưu trong 10s", function() optimizeFor10s() end},
+            {"Xóa hết hiệu ứng không cần thiết", function() optimizeAll() end},
+            {"Giảm hiệu ứng chiêu thức", function()
+                for _, player in ipairs(game:GetService("Players"):GetPlayers()) do
+                    if player.Character then
+                        for _, obj in ipairs(player.Character:GetDescendants()) do
+                            if obj:IsA("ParticleEmitter") then
+                                obj.Transparency = NumberSequence.new(0.8, 1)
+                                obj.LightEmission = 0
+                                obj.Size = NumberSequence.new(0)
+                            end
+                            if obj:IsA("Trail") or obj:IsA("Beam") then
+                                obj.Transparency = NumberSequence.new(0.8, 1)
+                                obj.LightEmission = 0
+                            end
+                            if obj:IsA("Highlight") then
+                                obj.FillTransparency = 0.8
+                                obj.OutlineTransparency = 0.8
+                            end
+                        end
+                    end
+                end
+            end},
+            {"Giảm hiệu ứng (chất lượng xấu nhất)", function()
+                simpleReduceEffects()
+                -- Xóa hiệu ứng nước
+                for _, obj in ipairs(workspace:GetDescendants()) do
+                    if obj:IsA("BasePart") and obj.Material == Enum.Material.Water then
+                        obj.Material = Enum.Material.Plastic
+                        obj.Transparency = 0.7
+                        obj.Color = Color3.new(0.2,0.2,0.8)
+                    end
+                end
+                -- Tắt toàn bộ âm thanh
+                for _, obj in ipairs(workspace:GetDescendants()) do
+                    if obj:IsA("Sound") then
+                        obj.Volume = 0
+                        obj.Playing = false
+                    end
+                end
+            end},
+            {"Giảm hiệu ứng ánh sáng (không lag)", function()
+                local Lighting = game:GetService("Lighting")
+                Lighting.Brightness = 10
+                Lighting.GlobalShadows = false
+                Lighting.OutdoorAmbient = Color3.new(0,0,0)
+                Lighting.Ambient = Color3.new(0,0,0)
+                Lighting.FogEnd = 50
+                Lighting.FogColor = Color3.new(0,0,0)
+                Lighting.TimeOfDay = "00:00:00"
+                Lighting.EnvironmentDiffuseScale = 0
+                Lighting.EnvironmentSpecularScale = 0
+                Lighting.ShadowSoftness = 0
+                for _, v in ipairs(Lighting:GetChildren()) do
+                    if v:IsA("BloomEffect") or v:IsA("BlurEffect") or v:IsA("SunRaysEffect") or v:IsA("ColorCorrectionEffect") or v:IsA("DepthOfFieldEffect") then
+                        pcall(function() v:Destroy() end)
+                    end
+                end
+            end},
+            {"Skin người chơi màu trắng", function()
+                for _, player in ipairs(game:GetService("Players"):GetPlayers()) do
+                    if player.Character then
+                        for _, part in ipairs(player.Character:GetDescendants()) do
+                            if part:IsA("BasePart") and part.Name ~= "HumanoidRootPart" then
+                                part.Color = Color3.new(1,1,1)
+                                part.Material = Enum.Material.SmoothPlastic
+                                part.Transparency = 0
+                                if part:FindFirstChildOfClass("Decal") then
+                                    pcall(function() part:FindFirstChildOfClass("Decal"):Destroy() end)
+                                end
+                            end
+                        end
+                    end
+                end
+            end},
+            {"Xóa cây", function()
+                for _, obj in ipairs(workspace:GetDescendants()) do
+                    if obj.Name:lower():find("tree") or obj.Name:lower():find("cay") then
+                        if obj:IsA("Model") or obj:IsA("BasePart") then
+                            pcall(function() obj:Destroy() end)
+                        end
+                    end
+                end
+            end},
+            {"Giảm hiệu ứng đất đá", function()
+                for _, obj in ipairs(workspace:GetDescendants()) do
+                    if obj.Material == Enum.Material.Grass or obj.Material == Enum.Material.Ground or obj.Material == Enum.Material.Slate or obj.Material == Enum.Material.Rock then
+                        if obj:IsA("BasePart") then
+                            obj.Transparency = 0.5
+                            obj.Material = Enum.Material.Plastic
+                        end
+                    end
+                end
+            end},
+            {"Xóa hiệu ứng particle và decal", function()
+                for _, obj in ipairs(workspace:GetDescendants()) do
+                    if obj:IsA("ParticleEmitter") or obj:IsA("Decal") then
+                        pcall(function() obj:Destroy() end)
+                    end
+                end
+            end},
+
+            -- ====== CÁC NÚT MỚI =======
+            {"Làm trắng toàn bộ người chơi + NPC", whitenAllSkin},
+            {"Ẩn toàn bộ UI trên màn hình", hideAllUI},
+        }
+        -- Thêm nút vào menu
+        for i,v in ipairs(features) do
+            local btn = Instance.new("TextButton", scroll)
+            btn.Name = "FeatureButton"..i
+            btn.Size = UDim2.new(0.84,0,0,BTN_HEIGHT)
+            btn.BackgroundColor3 = BTN_COLOR
+            btn.Text = v[1]
+            btn.TextColor3 = BTN_TEXT
+            btn.Font = Enum.Font.GothamSemibold
+            btn.TextSize = 17
+            btn.LayoutOrder = i
+            local corner = Instance.new("UICorner",btn); corner.CornerRadius = UDim.new(0,BTN_CORNER)
+            btn.MouseButton1Click:Connect(v[2])
+            btn.MouseEnter:Connect(function() btn.BackgroundColor3 = BTN_HOVER end)
+            btn.MouseLeave:Connect(function() btn.BackgroundColor3 = BTN_COLOR end)
+        end
+
+        -- Cập nhật chiều dài canvas của ScrollingFrame (tự động fit các nút)
+        scroll.CanvasSize = UDim2.new(0,0,0,layout.AbsoluteContentSize.Y+12)
+        layout:GetPropertyChangedSignal("AbsoluteContentSize"):Connect(function()
+            scroll.CanvasSize = UDim2.new(0,0,0,layout.AbsoluteContentSize.Y+12)
+        end)
+
+        -- Hướng dẫn kéo
+        local moveLabel = Instance.new("TextLabel",menuFrame)
+        moveLabel.Position = UDim2.new(0,0,1,-28)
+        moveLabel.Size = UDim2.new(1,0,0,26)
+        moveLabel.BackgroundTransparency = 1
+        moveLabel.Text = "Kéo menu bằng thanh phía trên! Cuộn phải để xem thêm."
+        moveLabel.Font = Enum.Font.Gotham
+        moveLabel.TextColor3 = Color3.fromRGB(160,160,160)
+        moveLabel.TextSize = 14
+    else
+        keyNotice.Text = "Sai key! Vui lòng thử lại."
+    end
+end)
